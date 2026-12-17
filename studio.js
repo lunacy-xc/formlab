@@ -14,10 +14,10 @@ const sliders=[
 ];
 const preset={pitch:-8,shoulder:7,lean:4};
 const notes={
- pitch:['观察下巴和颈部','从侧面看，轻轻改变视线高度，留意下巴和颈部的轮廓。实际尝试时，找一个与眼睛等高的点，轻松平视。'],
- shoulder:['比较肩线和手臂','切到正面，再切到背面。留意肩颈连接处和手臂位置。自然呼气，让双臂放松垂下，无需用力压肩。'],
- lean:['留意上身的重心','转到侧面，比较耳朵、肩膀和腰部的相对位置。试着从轻微前倾回到自然站姿，感受哪一种更轻松。'],
- wire:['沿着网格看变化','增加网格强度，观察肩颈轮廓如何衔接。将网格拉回零，可以单独看光影和形状。']
+ pitch:['下巴和颈部','找一个与眼睛等高的点，放松下巴，平视 3 秒。','同侧复拍，看看下巴是否少了上扬，颈部能否保持放松。','侧面近看',-90,true],
+ shoulder:['肩线和手臂','自然呼气，让双臂垂下，别用力压肩。','从背面比较肩缝的位置，看看双臂能否轻松垂在身侧。','看背面',180,false],
+ lean:['上身和腰部','在舒适范围内微微前倾，再慢慢站回原位。','看侧面肩膀相对腰部的位置，选呼吸更轻松的站姿。','侧面全景',90,false],
+ wire:['肩颈轮廓','调高网格看细节，再把网格拉回零。','在同一角度比较轮廓，留意颈部与肩膀的衔接。','放大肩颈',null,true]
 };
 let a,b,focus='pitch',held=false,frame=0,spin=0,drag=null,dead=false;
 const stage=$('#stage'),hold=$('#hold'),dialog=$('#dialog');
@@ -43,7 +43,13 @@ function update(){
    el.setAttribute('aria-valuetext',text);
  }
  presets.forEach(el=>button(el,Object.keys(preset).every(k=>opts[k]===(el.dataset.preset===k?preset[k]:0))));
- $('#hint').textContent=notes[focus][0];$('#detail').textContent=notes[focus][1];
+ const tip=$('.tip');
+ if(tip.dataset.topic!==focus){
+   const [heading,action,goal,view]=notes[focus];
+   tip.dataset.topic=focus;
+   $('#hint').textContent=heading;$('#detail').textContent=action;
+   $('#goal').textContent=goal;$('#inspect span').textContent=view;
+ }
  $('#zoom span').textContent=opts.zoom?'看上身':'看肩颈';button($('#zoom'),opts.zoom);request();
 }
 for(const [key,title,min,max,low,high] of sliders){
@@ -62,6 +68,12 @@ function mode(solo){
 }
 $('#both').onclick=()=>mode(false);$('#solo').onclick=()=>mode(true);
 $('#zoom').onclick=()=>{opts.zoom=!opts.zoom;update()};
+$('#personal-guide').onclick=()=>$('#open').click();
+$('#inspect').onclick=()=>{
+ const [yaw,zoom]=notes[focus].slice(4);
+ stop();if(yaw!==null)angle(yaw);opts.zoom=zoom;update();
+ if(stage.getBoundingClientRect().top<0)stage.scrollIntoView({block:'start',behavior:'instant'});
+};
 $('#reset').onclick=()=>{stop();Object.assign(opts,defaults);focus='pitch';mode(false);update()};
 function angle(y){opts.yaw=Math.round(y);request()}
 directions.forEach(el=>el.onclick=()=>{stop();angle(+el.dataset.yaw)});
@@ -129,23 +141,28 @@ function modal(personal){
 $('#open').onclick=()=>modal(true);$('#help').onclick=()=>modal(false);$('#close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 const msg=$('#message'),drop=$('#drop');
-async function launch(data){
- if(data.byteLength!==44165819)throw Error('Wrong file');
+const baseline={size:44165819,sha256:'6d5996908da3cf8d46d657fdb35092e05940c4968c439a98255090aa2e57ec91'};
+const latest={"size":46110146,"sha256":"edf42124a4a3b6c963610f494311372b74d992a496e33eca2ad4e98076dbaf00"}; // GENERATED DOCUMENT
+const validSize=n=>n===baseline.size||n===latest?.size;
+async function launch(data,signal){
+ if(!validSize(data.byteLength))throw Error('Wrong file');
  const digest=await crypto.subtle.digest('SHA-256',data);
  const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
- if(hash!=='6d5996908da3cf8d46d657fdb35092e05940c4968c439a98255090aa2e57ec91')throw Error('Wrong version');
+ const current=latest&&data.byteLength===latest.size&&hash===latest.sha256;
+ if(!current&&((signal&&latest)||data.byteLength!==baseline.size||hash!==baseline.sha256))throw Error('Wrong version');
+ if(signal?.aborted)return;
  const exit='<button class="circle" style="margin-right:0" title="锁定并返回示例" aria-label="锁定并返回示例" onclick="history.replaceState(null,&quot;&quot;,location.pathname);location.reload()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></button>';
  const html=new TextDecoder().decode(data).replace('<div class="personal">',()=>'<div class="personal">'+exit);
  if(!html.startsWith('<!doctype html>')&&!html.startsWith('<!DOCTYPE html>'))throw Error('Type');
  dead=true;stop();cancelAnimationFrame(frame);observer.disconnect();a?.dispose();b?.dispose();
- history.replaceState(null,'',location.pathname+'#model');
+ history.replaceState(null,'',location.pathname+(current?'#focus':'#model'));
  document.open();document.write(html);document.close()
 }
 async function local(file){
  if(!file)return;
  msg.textContent='正在本机校验文件…';
  try{
-   if(file.size!==44165819)throw Error('Wrong file');
+   if(!validSize(file.size))throw Error('Wrong file');
    await launch(await file.arrayBuffer())
  }catch{msg.textContent='未能识别文件。请选择配套的 FormLab.html 原文件，不能直接载入照片或 GLB。'}
 }
