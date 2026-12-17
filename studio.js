@@ -129,8 +129,13 @@ function modal(personal){
 $('#open').onclick=()=>modal(true);$('#help').onclick=()=>modal(false);$('#close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 const msg=$('#message'),drop=$('#drop');
-function launch(data){
- const html=new TextDecoder().decode(data);
+async function launch(data){
+ if(data.byteLength!==44165819)throw Error('Wrong file');
+ const digest=await crypto.subtle.digest('SHA-256',data);
+ const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+ if(hash!=='6d5996908da3cf8d46d657fdb35092e05940c4968c439a98255090aa2e57ec91')throw Error('Wrong version');
+ const exit='<button class="circle" style="margin-right:0" title="锁定并返回示例" aria-label="锁定并返回示例" onclick="history.replaceState(null,&quot;&quot;,location.pathname);location.reload()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></button>';
+ const html=new TextDecoder().decode(data).replace('<div class="personal">',()=>'<div class="personal">'+exit);
  if(!html.startsWith('<!doctype html>')&&!html.startsWith('<!DOCTYPE html>'))throw Error('Type');
  dead=true;stop();cancelAnimationFrame(frame);observer.disconnect();a?.dispose();b?.dispose();
  history.replaceState(null,'',location.pathname+'#model');
@@ -141,10 +146,7 @@ async function local(file){
  msg.textContent='正在本机校验文件…';
  try{
    if(file.size!==44165819)throw Error('Wrong file');
-   const buf=await file.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',buf);
-   const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
-   if(hash!=='6d5996908da3cf8d46d657fdb35092e05940c4968c439a98255090aa2e57ec91')throw Error('Wrong version');
-   launch(buf)
+   await launch(await file.arrayBuffer())
  }catch{msg.textContent='未能识别文件。请选择配套的 FormLab.html 原文件，不能直接载入照片或 GLB。'}
 }
 drop.tabIndex=0;drop.setAttribute('role','button');
@@ -154,4 +156,5 @@ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragle
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');local(e.dataTransfer.files[0])};
 try{a=window.FormViewer($('#before'));b=window.FormViewer($('#after'))}catch{fail()}
 update();route();
+window.startFormLabAccess?.(launch);
 })();

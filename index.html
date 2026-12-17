@@ -5,6 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f5f3">
 <title>FormLab · 体态观察室</title>
+<script src="./unlock.js"></script>
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./studio.css">
 <script defer src="./viewer.js"></script><script defer src="./studio.js"></script>
@@ -47,9 +48,10 @@
 </section></main>
 <dialog id="dialog" aria-labelledby="dialog-title"><div class="row"><h2 id="dialog-title"></h2><button id="close" aria-label="关闭">×</button></div>
 <section id="how" hidden><p>左右拖动或点「环视」从不同角度看模型。点选预设可以单独观察一处，再拖动滑块组合变化。</p><p>两边视角会同步旋转。按住「按住看原始」，右侧会暂时回到初始姿态。用「看肩颈」放大局部。</p><p>示例是程序生成的通用造型。需要对照自己的实拍时，可以在「我的模型」中打开个人版。</p></section>
-<section id="personal" hidden><p>选择本机的 <strong>FormLab.html</strong> 个人版，查看实拍对照、面部模型、引导采集和健身饮食计划。</p>
+<section id="personal" hidden><p id="instructions">请用<strong>专属链接</strong>打开加密个人版。也可以选择本机的 <strong>FormLab.html</strong> 个人版，查看实拍对照、面部模型、引导采集和健身饮食计划。</p>
+<progress id="download" hidden value="0" max="100" aria-label="下载加密文件" style="margin-top:22px;width:100%;accent-color:#4a7323"></progress>
 <label id="drop" for="file"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>选择个人版文件</span><small>也可以拖放到这里</small></label><input id="file" type="file" accept=".html" hidden>
-<p id="message" role="status">文件在当前浏览器内读取，无需上传。刷新页面可回到示例。</p></section>
+<p id="message" role="status">本机文件不会上传。刷新页面会重新锁定个人版。</p><button id="again" style="margin-top:16px" class="open" hidden>重新载入</button></section>
 </dialog>
 <noscript>请启用 JavaScript 体验交互模型。</noscript>
 </body>
