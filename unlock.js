@@ -1,13 +1,12 @@
-/* The URL fragment stays in the browser. Both payloads are authenticated before use. */
+/* The URL fragment stays in the browser. Only the current package is accepted. */
 (() => {
   'use strict';
-  const base={revision:'7f31bf047d15',size:32444252,sha256:'7f31bf047d15bafdb207a8803db0bfbc4c5503c0a7516665b92c3146ed1b81df'};
-  const delta={"size":1448224,"sha256":"58bbf8c40b2b062f6a67928e9f24ecc4ba6b8a0b84e865d3a4bf5145acd64f02","revision":"58bbf8c40b2b","clear":46110146}; // GENERATED PATCH
+  const pack={"revision":"192c9464d263","sha256":"192c9464d2632e6549f3cd71b1c554ba164cbfdc1c044aadce9ccc3fb1d9bd4f","size":20099645,"clear":27207173}; // GENERATED PACKAGE
   const size=737280;
   const $=id=>document.getElementById(id);
   const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
-  async function load(signal,progress,manifest=base){
-    const {size:length,revision,sha256:checksum}=manifest;
+  async function load(signal,progress){
+    const {size:length,revision,sha256:checksum}=pack;
     const bytes=new Uint8Array(length);
     let next=0,total=0;
     async function worker(){
@@ -42,39 +41,13 @@
     const decoded=new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
     return new Response(decoded).arrayBuffer()
   }
-  // FLD1 contains literal bytes and slices from the original document.
-  // Reconstruct in bytes, as a patch boundary may fall inside a UTF-8 character.
-  function assemble(original,patch,expectedLength){
-    const old=new Uint8Array(original), bytes=new Uint8Array(patch), view=new DataView(patch);
-    let cursor=0,written=0;
-    const read=()=>{const n=view.getUint32(cursor,true);cursor+=4;return n};
-    if(read()!==0x31444c46||read()!==expectedLength)throw Error('patch header');
-    const result=new Uint8Array(expectedLength);
-    while(cursor<bytes.length){
-      const offset=read(),count=read(),literal=offset===0xffffffff;
-      const from=literal?cursor:offset,source=literal?bytes:old;
-      if(!count||from+count>source.length||written+count>expectedLength)throw Error('patch bounds');
-      result.set(source.subarray(from,from+count),written);
-      if(literal)cursor+=count;
-      written+=count;
-    }
-    if(written!==expectedLength)throw Error('incomplete patch');
-    return result.buffer
-  }
   async function restore(token,signal,update){
-    const total=base.size+(delta?.size||0), received=[0,0];
-    async function fetchPart(manifest,i){
-      const bytes=await load(signal,count=>{
-        received[i]=count;
-        update(Math.floor(100*(received[0]+received[1])/total),Math.ceil(total/1000000))
-      },manifest);
-      if(signal.aborted)throw Error('cancelled');
-      return decrypt(token,bytes)
-    }
-    if(!delta)return fetchPart(base,0);
-    const [original,patch]=await Promise.all([fetchPart(base,0),fetchPart(delta,1)]);
+    if(!pack)throw Error('unavailable');
+    const bytes=await load(signal,count=>update(Math.floor(100*count/pack.size),Math.ceil(pack.size/1000000)));
     if(signal.aborted)throw Error('cancelled');
-    return assemble(original,patch,delta.clear)
+    const html=await decrypt(token,bytes);
+    if(signal.aborted||html.byteLength!==pack.clear)throw Error('incomplete');
+    return html
   }
   function getToken(){
     const fragment=location.hash;
@@ -83,6 +56,7 @@
     return fragment.slice(8)||'invalid'
   }
   let first=getToken();
+  if(first)document.documentElement.classList.add('opening');
   window.startFormLabAccess=(launch)=>{
     let pending,run=0;
     async function unlock(token){
@@ -111,7 +85,7 @@
         ctl.abort();pending=null;
         bar.hidden=true;$('dialog-title').textContent='个人版仍处于锁定状态';
         if(e.name==='OperationError'||e.message==='link'){
-          note.textContent='专属链接不完整或与当前版本不匹配。请从本机专属入口重新打开。';
+          note.textContent='链接已失效或不完整。请从本机的新版专属入口打开。';
         }else if(e.message==='unsupported'){
           note.textContent='请在新版 Safari、Chrome 或 Edge 中打开完整专属链接。';
         }else{
@@ -121,6 +95,7 @@
       }
     }
     $('dialog').addEventListener('close',()=>{
+      document.documentElement.classList.remove('opening');
       run++;pending?.abort();pending=null;$('again').onclick=null;
       $('again').hidden=$('download').hidden=true;
       $('drop').hidden=$('instructions').hidden=false;

@@ -5,20 +5,21 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f3f5f3">
 <title>FormLab · 体态观察室</title>
-<script src="./unlock.js?v=58bbf8c40b2b"></script>
+<style>html.opening body>main,html.opening header nav,html.opening #open{visibility:hidden}html.opening dialog::backdrop{background:#eaf0ec33}</style>
+<script src="./unlock.js?v=192c9464d263"></script>
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./studio.css?v=58bbf8c40b2b">
-<script defer src="./viewer.js?v=58bbf8c40b2b"></script><script defer src="./studio.js?v=58bbf8c40b2b"></script>
+<link rel="stylesheet" href="./studio.css?v=192c9464d263">
+<script defer src="./viewer.js?v=192c9464d263"></script><script defer src="./studio.js?v=192c9464d263"></script>
 </head>
 <body>
 <header><div class="wrap row"><a class="logo row" href="./"><img src="./mark.svg" alt="" width="33" height="33">FormLab</a>
 <nav><a aria-current="page" href="#studio">体态观察</a><a href="#plan">四周计划</a></nav>
-<button id="open" class="row open"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>我的模型</button>
+<button id="open" class="row open"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>个人版</button>
 </div></header>
 <main class="wrap">
 <section id="studio">
 <div class="row title"><h1>体态观察室</h1><div class="badge"><i></i>通用示例</div>
-<button id="personal-guide" class="row" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>用<strong>专属链接</strong>查看个人实拍、局部变化和行动计划</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+<button id="personal-guide" class="row" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span>用<strong>专属链接</strong>对比个人实拍与目标效果，查看行动计划</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
 <button id="help" class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.5 1.1-2 1-2 2.7m0 2.8v.2"/></svg>使用说明</button></div>
 <div class="layout">
 <div class="viewport">
@@ -51,8 +52,8 @@
 <div id="weeks"></div></div><p class="foot" id="save-status">勾选记录只保存在当前浏览器。</p>
 </section></main>
 <dialog id="dialog" aria-labelledby="dialog-title"><div class="row"><h2 id="dialog-title"></h2><button id="close" aria-label="关闭">×</button></div>
-<section id="how" hidden><p>左右拖动或点「环视」从不同角度看模型。点选预设可以单独观察一处，再拖动滑块组合变化。</p><p>两边视角会同步旋转。按住「按住看原始」，右侧会暂时回到初始姿态。用「看肩颈」放大局部。</p><p>示例是程序生成的通用造型。需要对照自己的实拍时，可以在「我的模型」中打开个人版。</p></section>
-<section id="personal" hidden><p id="instructions">请用<strong>专属链接</strong>打开个人版，逐项查看局部对照、变化目标和行动建议。也可以在本机选择配套的 <strong>FormLab.html</strong> 文件。</p>
+<section id="how" hidden><p>左右拖动或点「环视」从不同角度看模型。点选预设可以单独观察一处，再拖动滑块组合变化。</p><p>两边视角会同步旋转。按住「按住看原始」，右侧会暂时回到初始姿态。用「看肩颈」放大局部。</p><p>示例是程序生成的通用造型。需要对照自己的实拍时，可以点「个人版」打开配套的离线文件。</p></section>
+<section id="personal" hidden><p id="instructions">请用<strong>专属链接</strong>打开个人版，对比当前实拍和目标示意，查看各部位的行动建议。也可以在本机选择最新的 <strong>FormLab.html</strong> 文件。</p>
 <progress id="download" hidden value="0" max="100" aria-label="下载加密文件" style="margin-top:22px;width:100%;accent-color:#4a7323"></progress>
 <label id="drop" for="file"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>选择个人版文件</span><small>也可以拖放到这里</small></label><input id="file" type="file" accept=".html" hidden>
 <p id="message" role="status">本机文件不会上传。刷新页面会重新锁定个人版。</p><button id="again" style="margin-top:16px" class="open" hidden>重新载入</button></section>

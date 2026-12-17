@@ -25,7 +25,7 @@ function fail(){ $('.fail').hidden=false;stop() }
 function request(){if(!dead&&!frame)frame=requestAnimationFrame(draw)}
 function draw(){
  frame=0;
- if($('#studio').hidden||dead)return;
+ if(dead||$('#studio').hidden)return;
  const view={yaw:opts.yaw,zoom:opts.zoom,wire:opts.wire/100};
  if(!$('.pane').hidden)a?.draw(view);
  b?.draw(held?view:{...opts,...view});
@@ -109,7 +109,7 @@ try{const data=JSON.parse(localStorage.getItem(key));if(Array.isArray(data))chec
 const weeks=[
  ['建立基准','在柔和的光线下，自然站立，拍一张正面和一张侧面。','记下镜头高度、拍摄距离和脚下位置，方便下次复拍。'],
  ['试试平视','在眼睛等高处选一个目标，放松站立，轻松看向前方。','从同一侧再拍一张，比较下巴和肩颈的轮廓。'],
- ['放松双肩','自然呼气，让手臂放松垂下，留意肩颈是否自在。','打球后换一件平整的上衣，在同一位置看肩线。'],
+ ['放松双肩','自然呼气，让手臂放松垂下，留意肩颈是否自在。','穿同一件上衣，在相同位置对比肩线。'],
  ['对照复拍','用第一周的机位和光线再拍一次，比较自然站姿。','记下最舒服、最容易坚持的一个小变化。']
 ];
 function track(save){
@@ -135,27 +135,25 @@ function route(){
 }
 addEventListener('hashchange',route);
 function modal(personal){
- stop();$('#dialog-title').textContent=personal?'打开我的模型':'使用说明';
+ stop();$('#dialog-title').textContent=personal?'打开个人版':'使用说明';
  $('#how').hidden=personal;$('#personal').hidden=!personal;dialog.showModal()
 }
 $('#open').onclick=()=>modal(true);$('#help').onclick=()=>modal(false);$('#close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 const msg=$('#message'),drop=$('#drop');
-const baseline={size:44165819,sha256:'6d5996908da3cf8d46d657fdb35092e05940c4968c439a98255090aa2e57ec91'};
-const latest={"size":46110146,"sha256":"edf42124a4a3b6c963610f494311372b74d992a496e33eca2ad4e98076dbaf00"}; // GENERATED DOCUMENT
-const validSize=n=>n===baseline.size||n===latest?.size;
+const latest={"size":27207173,"sha256":"f22c469bb8bfc77d5f729230d276c66c77d624f2dedcd45e05714ea944fb3664"}; // GENERATED DOCUMENT
+const validSize=n=>n===latest?.size;
 async function launch(data,signal){
  if(!validSize(data.byteLength))throw Error('Wrong file');
  const digest=await crypto.subtle.digest('SHA-256',data);
  const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
- const current=latest&&data.byteLength===latest.size&&hash===latest.sha256;
- if(!current&&((signal&&latest)||data.byteLength!==baseline.size||hash!==baseline.sha256))throw Error('Wrong version');
+ if(hash!==latest.sha256)throw Error('Wrong version');
  if(signal?.aborted)return;
- const exit='<button class="circle" style="margin-right:0" title="锁定并返回示例" aria-label="锁定并返回示例" onclick="history.replaceState(null,&quot;&quot;,location.pathname);location.reload()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></button>';
+ const exit='<button class="circle" style="margin-right:0" title="锁定并返回示例" aria-label="锁定并返回示例" onclick="history.replaceState(null,&quot;&quot;,location.pathname+location.search);location.reload()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></button>';
  const html=new TextDecoder().decode(data).replace('<div class="personal">',()=>'<div class="personal">'+exit);
- if(!html.startsWith('<!doctype html>')&&!html.startsWith('<!DOCTYPE html>'))throw Error('Type');
+ if(!/^<!doctype html>/i.test(html)||!html.includes(exit))throw Error('Type');
  dead=true;stop();cancelAnimationFrame(frame);observer.disconnect();a?.dispose();b?.dispose();
- history.replaceState(null,'',location.pathname+(current?'#focus':'#model'));
+ history.replaceState(null,'',location.pathname+location.search+'#home');
  document.open();document.write(html);document.close()
 }
 async function local(file){
@@ -164,7 +162,7 @@ async function local(file){
  try{
    if(!validSize(file.size))throw Error('Wrong file');
    await launch(await file.arrayBuffer())
- }catch{msg.textContent='未能识别文件。请选择配套的 FormLab.html 原文件，不能直接载入照片或 GLB。'}
+ }catch{msg.textContent='请选择与本页配套的最新 FormLab.html 文件。旧版文件无法导入。'}
 }
 drop.tabIndex=0;drop.setAttribute('role','button');
 drop.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('#file').click()}};
