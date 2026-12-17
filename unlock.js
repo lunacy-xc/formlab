@@ -43,7 +43,7 @@
   function getToken(){
     const fragment=location.hash;
     if(!fragment.startsWith('#unlock='))return '';
-    history.replaceState(null,'',location.pathname);
+    history.replaceState(null,'',location.pathname+location.search);
     return fragment.slice(8)||'invalid'
   }
   let first=getToken();
